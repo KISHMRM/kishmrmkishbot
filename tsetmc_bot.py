@@ -80,9 +80,12 @@ def load_data(raw: bytes):
 
 def category_for(name: str) -> Optional[str]:
     s = norm(name)
-    # Explicit fund labels only; avoid guessing fund type from unrelated names.
+    # The first column is the shareholder name; exclude companies whose
+    # legal name merely contains "سهامی". Only classify actual fund holders.
+    if "صندوق" not in s:
+        return None
     if "اهرمی" in s or "اهرم" in s:
-        return "اهرمـی"
+        return "اهرمی"
     if "بخشی" in s:
         return "بخشی"
     if "سهام" in s:
