@@ -1,0 +1,29 @@
+name: TSETMC Fund Shareholder Changes
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 07:00 Asia/Tehran (UTC+03:30)
+    - cron: "30 3 * * *"
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade requests openpyxl jdatetime
+
+      - name: Download TSETMC Excel and send Telegram report
+        env:
+          TELEGRAM_TOKEN: \${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: \${{ secrets.CHAT_ID }}
+        run: python tsetmc_bot.py
