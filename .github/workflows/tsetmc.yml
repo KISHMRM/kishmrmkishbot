@@ -26,5 +26,4 @@ jobs:
       - name: Generate and send report
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          CHAT_ID: ${{ secrets.CHAT_ID }}
         run: python tsetmc_bot.py
