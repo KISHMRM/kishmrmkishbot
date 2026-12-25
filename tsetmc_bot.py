@@ -22,7 +22,7 @@ import jdatetime
 import requests
 from openpyxl import load_workbook
 
-BASE = "https://cdn.tsetmc.com/api"
+BASE = "https://cdn10.tsetmc.com/api"
 EXCEL_URL = os.getenv("TSETMC_EXCEL_URL", f"{BASE}/Shareholder/GetShareHolderChanges/true")
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 CHAT_ID = os.getenv("CHAT_ID") or "@FUNDMRM"
@@ -59,9 +59,34 @@ def persian_digits(value: str) -> str:
     return str(value).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
 
 
+def request_tsetmc(url: str, timeout=40):
+    """Try the CDN mirror first, then the primary host, with retries."""
+    urls = []
+    for candidate in (
+        url.replace("://cdn.tsetmc.com/", "://cdn10.tsetmc.com/"),
+        url.replace("://cdn10.tsetmc.com/", "://cdn.tsetmc.com/"),
+        url,
+    ):
+        if candidate not in urls:
+            urls.append(candidate)
+    errors = []
+    for candidate in urls:
+        for attempt in range(3):
+            try:
+                response = SESSION.get(candidate, timeout=(12, timeout))
+                response.raise_for_status()
+                log.info("TSETMC source host=%s", requests.utils.urlparse(candidate).netloc)
+                return response
+            except requests.RequestException as exc:
+                errors.append(f"{candidate}: {exc}")
+                log.warning("TSETMC request failed (attempt %s/3): %s", attempt + 1, candidate)
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError("تمام مسیرهای TSETMC ناموفق بودند: " + " | ".join(errors[-4:]))
+
+
 def get_json(url: str):
-    response = SESSION.get(url, timeout=40)
-    response.raise_for_status()
+    response = request_tsetmc(url, timeout=40)
     payload = response.json()
     if not isinstance(payload, dict):
         raise RuntimeError(f"پاسخ نامعتبر از TSETMC: {url}")
@@ -69,8 +94,7 @@ def get_json(url: str):
 
 
 def get_excel_bytes() -> bytes:
-    response = SESSION.get(EXCEL_URL, timeout=60)
-    response.raise_for_status()
+    response = request_tsetmc(EXCEL_URL, timeout=60)
     body = response.content
     if not body.startswith(b"PK") or not zipfile.is_zipfile(io.BytesIO(body)):
         preview = body[:250].decode("utf-8", errors="replace")
