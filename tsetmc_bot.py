@@ -89,7 +89,7 @@ def load_data(raw: bytes):
     date_cols = []
     for col in range(1, len(headings)):
         label = norm(headings[col])
-        if re.fullmatch(r"14\\d{2}/\\d{2}/\\d{2}", label):
+        if re.fullmatch(r"14\d{2}/\d{2}/\d{2}", label):
             date_cols.append((col, label))
     if not date_cols:
         raise RuntimeError("ستون تاریخ در فایل اکسل TSETMC پیدا نشد.")
