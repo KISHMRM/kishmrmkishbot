@@ -25,7 +25,7 @@ from openpyxl import load_workbook
 BASE = "https://cdn.tsetmc.com/api"
 EXCEL_URL = os.getenv("TSETMC_EXCEL_URL", f"{BASE}/Shareholder/GetShareHolderChanges/true")
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
-CHAT_ID = os.getenv("CHAT_ID", "@FUNDMRM")
+CHAT_ID = os.getenv("CHAT_ID") or "@FUNDMRM"
 TEHRAN_TZ = ZoneInfo("Asia/Tehran")
 THRESHOLD = 0.01
 HEADERS = {
@@ -168,6 +168,11 @@ def instrument_details(label: str) -> Tuple[Optional[str], Optional[int]]:
         return None, None
     code, item = next(iter(unique.items()))
     total_shares = as_int(item.get("zTitad"))
+    # Instrument search commonly returns zTitad=0; use the full info endpoint.
+    if not total_shares or total_shares <= 0:
+        info = get_json(f"{BASE}/Instrument/GetInstrumentInfo/{code}")
+        details = info.get("instrumentInfo") or {}
+        total_shares = as_int(details.get("zTitad"))
     if not total_shares or total_shares <= 0:
         return code, None
     return code, total_shares
