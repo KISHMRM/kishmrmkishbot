@@ -10,6 +10,10 @@ For each fund and listed share, the script compares the daily change in the fund
 
 - Positive change: buy (green section)
 - Negative change: sell (red section)
+- Only base share tickers without trailing digits are included; numbered variants such as `وخاور۲` and `چاپ۳` are excluded.
+- Fund names are resolved to their official ticker symbols; unresolved fund tickers are omitted rather than guessed.
+- No symbols are merged or aggregated.
+- A Telegram Excel workbook is sent with buys in columns A:E, an empty separator column F, and sells in columns G:K. Each side is independently sorted by estimated billion-toman value from highest to lowest.
 - Estimated amount: absolute share change × closing price, converted from rial to billion toman.
 
 The amount is an estimate based on the closing price, not the actual execution price of each transaction.
