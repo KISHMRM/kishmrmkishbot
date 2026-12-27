@@ -302,7 +302,7 @@ def build_report(funds, jalali_date: str):
     sections = []
     if buys:
         lines = [
-            f"{x['fund']} ← {x['symbol']} | {persian_digits(f'{x['percent']:.2f}')}٪ | "
+            f"{x['fund']} ← {x['symbol']} | {persian_digits(format(x['percent'], '.2f'))}٪ | "
             f"{format_billion_toman(x['amount'])} میلیارد تومان"
             for x in buys
         ]
